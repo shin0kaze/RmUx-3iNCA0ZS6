@@ -37,6 +37,7 @@ tests/**/megatest.nim
 !.vscode/launch.json
 !.vscode/tasks.json
 !.vscode/extensions.json
+!.vscode/sessions.json
 .idea/
 .DS_Store
 *.swp
