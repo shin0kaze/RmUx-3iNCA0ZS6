@@ -1,6 +1,6 @@
-# src/main.nim
 import raylib
 import game_logic
+import gui/controls/counter/counter_module
 
 const
   ScreenWidth = 800
@@ -20,6 +20,7 @@ proc main() =
 
   # 2. Инициализация игры
   var game = initGame()
+  var counter = initCounter()
 
   # 3. Главный игровой цикл
   while not windowShouldClose():
@@ -27,16 +28,19 @@ proc main() =
     let deltaTime = getFrameTime()
     game.update(deltaTime)
 
+    # MVU: сначала обрабатываем ввод
+    updateCounter(counter)
+
     # Отрисовка кадра
     # Шаблон drawing: автоматически вызывает beginDrawing() и endDrawing()
     # и гарантирует, что они будут вызваны парно, даже при ошибке[reference:1]
     drawing:
       clearBackground(RayWhite)
       game.draw()
+      drawCounter(counter)
 
 #endregion
 
 # Запускаем игру
 when isMainModule:
   main()
-
