@@ -116,7 +116,13 @@
           "Get-ChildItem -Path bin\\* -Force -Exclude logs -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue"
         ]
       },
-      "linux": {}
+      "linux": {
+        "command": "bash",
+        "args": [
+          "-c",
+          "find bin -mindepth 1 ! -name logs -exec rm -rf {} + 2>/dev/null; true"
+        ]
+      }
     },
   ]
 }
