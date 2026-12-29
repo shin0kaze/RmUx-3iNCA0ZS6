@@ -1,9 +1,8 @@
-# src/game_logic.nim
 import raylib, raymath, rlgl
 
 type
   Game* = object
-    # Здесь будут ваши игровые объекты: игрок, враги, пули и т.д.
+    # Игровые объекты: игрок, враги, пули и т.д.
     playerPos: Vector2
     playerSpeed: float32
     # ... другие поля
