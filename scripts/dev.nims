@@ -18,7 +18,8 @@ import std/strutils
 const
   MainFile = "src/main.nim"
   BinDir = "bin"
-  Usage = "Команды: deps | build | release | run | test | clean | fmt [path] | check [path]"
+  Usage =
+    "Команды: deps | build | release | run | test | clean | fmt [path] | check [path]"
 
 when defined(windows):
   const Exe = ".exe"
@@ -34,19 +35,31 @@ proc lastDirSep(path: string): int =
 
 proc dirName(path: string): string =
   let i = lastDirSep(path)
-  if i > 0: path[0 ..< i] else: ""
+  if i > 0:
+    path[0 ..< i]
+  else:
+    ""
 
 proc baseName(path: string): string =
   let i = lastDirSep(path)
-  if i >= 0: path[i + 1 .. path.len - 1] else: path
+  if i >= 0:
+    path[i + 1 .. path.len - 1]
+  else:
+    path
 
 proc quoted(path: string): string =
-  if path.contains(' ') or path.contains('"'): '"' & path & '"' else: path
+  if path.contains(' ') or path.contains('"'):
+    '"' & path & '"'
+  else:
+    path
 
 proc isAbs(path: string): bool =
-  if path.len == 0: false
-  elif path[0] == '/': true
-  else: path.len > 1 and path[1] == ':'
+  if path.len == 0:
+    false
+  elif path[0] == '/':
+    true
+  else:
+    path.len > 1 and path[1] == ':'
 
 # Аргументы скрипта: paramStr видит всю командную строку nim —
 # 0 = nim, 1 = e, далее флаги/путь скрипта, и только потом аргументы скрипта.
@@ -63,17 +76,26 @@ for i in scriptIdx + 1 .. paramCount():
 let
   nimExe = quoted(paramStr(0))
   toolDir = dirName(paramStr(0))
-  absScript = (if isAbs(paramStr(scriptIdx)): paramStr(scriptIdx)
-              else: getCurrentDir() & DirSep & paramStr(scriptIdx))
+  absScript = (
+    if isAbs(paramStr(scriptIdx)): paramStr(scriptIdx)
+    else: getCurrentDir() & DirSep & paramStr(scriptIdx)
+  )
   scriptDir = dirName(absScript)
   # gorgeEx запускает команды в каталоге скрипта (scripts/), а не в cwd,
   # поэтому все внешние команды выполняем из корня проекта.
-  repoRoot = if scriptDir.len > 0: dirName(scriptDir) else: "."
+  repoRoot =
+    if scriptDir.len > 0:
+      dirName(scriptDir)
+    else:
+      "."
 
 proc tool(name: string): string =
   ## Утилита из тулчейна рядом с nim (nimble, testament), иначе — из PATH.
   let sibling = (if toolDir.len > 0: toolDir & DirSep else: "") & name & Exe
-  if fileExists(sibling): quoted(sibling) else: name
+  if fileExists(sibling):
+    quoted(sibling)
+  else:
+    name
 
 proc binPath(): string =
   BinDir & DirSep & "main" & Exe
@@ -109,7 +131,7 @@ proc clean() =
   echo "bin очищен (кроме logs)"
 
 proc fmt(path: string) =
-  runCmd("nph " & quoted(path))
+  runCmd(tool("nph") & " " & quoted(path))
 
 proc check(path: string) =
   runCmd(nimExe & " c --styleCheck:error " & quoted(path))
@@ -118,17 +140,29 @@ if scriptArgs.len == 0:
   echo Usage
   quit 1
 
-let argPath = if scriptArgs.len > 1: scriptArgs[1] else: MainFile
+let argPath =
+  if scriptArgs.len > 1:
+    scriptArgs[1]
+  else:
+    MainFile
 
 case scriptArgs[0]
-of "deps":    runCmd(tool("nimble") & " install")
-of "build":   build(true)
-of "release": build(false)
-of "run":     runGame()
-of "test":    runTests()
-of "clean":   clean()
-of "fmt":     fmt(argPath)
-of "check":   check(argPath)
+of "deps":
+  runCmd(tool("nimble") & " install")
+of "build":
+  build(true)
+of "release":
+  build(false)
+of "run":
+  runGame()
+of "test":
+  runTests()
+of "clean":
+  clean()
+of "fmt":
+  fmt(argPath)
+of "check":
+  check(argPath)
 else:
   echo "Неизвестная команда: ", scriptArgs[0]
   echo Usage
