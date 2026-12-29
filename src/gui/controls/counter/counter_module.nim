@@ -1,18 +1,12 @@
-## CounterModule — MVU-контрол.
-## Модель: значение счётчика.
-## View: отображает значение и три кнопки (-, Reset, +).
-## Update: по клику мыши изменяет модель.
+## CounterModule — MVU-контрол (SPEC §3).
+## Model: значение счётчика.
+## Update: `counterUpdate` — чистая функция, по сообщению строит дельту.
+## View: `drawCounter` — значение и три кнопки (-, Reset, +).
+## Input: `readCounterInput` — клик мыши превращается в сообщение (край цикла).
 
+import std/options
 import raylib
-
-type
-  CounterModel* = object
-    value*: int
-
-  CounterButtonKind* = enum
-    Minus
-    Plus
-    Reset
+import ../../../libs/mvu/mvu_lib
 
 const
   ButtonWidth*: int32 = 100
@@ -25,6 +19,40 @@ const
 
   DisplayX*: int32 = 250
   DisplayY*: int32 = 200
+
+type
+  CounterModel* = object
+    value*: int
+
+  CounterMsg* = enum
+    Decrement
+    Increment
+    Reset
+
+# ───────────────────────────────────────────────
+# Model
+# ───────────────────────────────────────────────
+
+proc initCounter*(): CounterModel =
+  result = CounterModel(value: 0)
+
+# ───────────────────────────────────────────────
+# Update (чистая функция)
+# ───────────────────────────────────────────────
+
+proc counterUpdate*(
+    model: CounterModel, msg: CounterMsg
+): Option[MvuTransition[CounterModel]] =
+  ## Возвращает дельту нового состояния; анимации у счётчика нет — один кадр.
+  var next = model
+  case msg
+  of Decrement:
+    next.value = next.value - 1
+  of Increment:
+    next.value = next.value + 1
+  of Reset:
+    next.value = 0
+  some(@[next])
 
 # ───────────────────────────────────────────────
 # View
@@ -49,64 +77,34 @@ proc drawCounter*(model: CounterModel) =
   drawText("Reset", ResetX + 10, ButtonY + 10, 20, Black)
 
 # ───────────────────────────────────────────────
-# Input / Update
+# Input (край цикла: сайд-эффект)
 # ───────────────────────────────────────────────
 
-proc updateCounter*(model: var CounterModel) =
-  ## Обрабатывает ввод: проверяет клики по кнопкам и изменяет модель.
+proc hitButton(mousePos: Vector2, x: int32): bool =
+  checkCollisionPointRec(
+    mousePos,
+    Rectangle(
+      x: x.float32,
+      y: ButtonY.float32,
+      width: ButtonWidth.float32,
+      height: ButtonHeight.float32,
+    ),
+  )
+
+proc readCounterInput*(): Option[CounterMsg] =
+  ## Единственное место контрола, читающее мышь: клик по кнопке → сообщение.
   if not isMouseButtonPressed(MouseButton.Left):
-    return
+    return none(CounterMsg)
 
   let mousePos = getMousePosition()
-  var clicked: CounterButtonKind
-
-  if checkCollisionPointRec(
-    mousePos,
-    Rectangle(
-      x: MinusX.float32,
-      y: ButtonY.float32,
-      width: ButtonWidth.float32,
-      height: ButtonHeight.float32,
-    ),
-  ):
-    clicked = CounterButtonKind.Minus
-  elif checkCollisionPointRec(
-    mousePos,
-    Rectangle(
-      x: PlusX.float32,
-      y: ButtonY.float32,
-      width: ButtonWidth.float32,
-      height: ButtonHeight.float32,
-    ),
-  ):
-    clicked = CounterButtonKind.Plus
-  elif checkCollisionPointRec(
-    mousePos,
-    Rectangle(
-      x: ResetX.float32,
-      y: ButtonY.float32,
-      width: ButtonWidth.float32,
-      height: ButtonHeight.float32,
-    ),
-  ):
-    clicked = CounterButtonKind.Reset
+  if hitButton(mousePos, MinusX):
+    some(Decrement)
+  elif hitButton(mousePos, PlusX):
+    some(Increment)
+  elif hitButton(mousePos, ResetX):
+    some(Reset)
   else:
-    return
-
-  case clicked
-  of CounterButtonKind.Minus:
-    model.value = model.value - 1
-  of CounterButtonKind.Plus:
-    model.value = model.value + 1
-  of CounterButtonKind.Reset:
-    model.value = 0
-
-# ───────────────────────────────────────────────
-# Инициализация модели
-# ───────────────────────────────────────────────
-
-proc initCounter*(): CounterModel =
-  result = CounterModel(value: 0)
+    none(CounterMsg)
 
 # ───────────────────────────────────────────────
 # Демонстрационный isMainModule
@@ -115,4 +113,4 @@ proc initCounter*(): CounterModel =
 when isMainModule:
   import main
 
-  echo "Counter module loaded. Use initCounter(), drawCounter(), updateCounter()."
+  echo "Counter module loaded. Use initCounter(), counterUpdate(), drawCounter()."
