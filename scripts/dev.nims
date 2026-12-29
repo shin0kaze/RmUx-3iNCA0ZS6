@@ -109,7 +109,7 @@ proc clean() =
   echo "bin очищен (кроме logs)"
 
 proc fmt(path: string) =
-  runCmd("nph " & quoted(path))
+  runCmd(tool("nph") & " " & quoted(path))
 
 proc check(path: string) =
   runCmd(nimExe & " c --styleCheck:error " & quoted(path))
