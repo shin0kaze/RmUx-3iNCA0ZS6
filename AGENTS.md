@@ -21,7 +21,7 @@
 ### Через dev-скрипт (рекомендуется)
 - Linux/macOS: `scripts/dev.sh <команда>`; Windows: `scripts\dev.bat <команда>`
 - команды: `deps | build | release | run | test | clean | fmt [path] | check [path]`
-- скрипт один на обе ОС: `scripts/dev.nim` (кроссплатформенный)
+- скрипт один на обе ОС: `scripts/dev.nims` (NimScript, кроссплатформенный; запускается через `nim e`, компиляция в C и gcc не нужны)
 
 ### Напрямую (raw)
 - установка зависимостей: `nimble install`
